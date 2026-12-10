@@ -44,6 +44,9 @@ if (ENTRY.length < 1 || ENTRY.length > 199 || ENTRY.trim().length === 0) {
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+// The directory is the grader's own mount, so it stays put: removing
+// it would fail the run outright. Only the files inside are ours to
+// sweep away, which is all the program needs before writing its line.
 // The output directory comes from the environment when the grader sets
 // it and falls back to /output otherwise, so the same file runs unchanged
 // both under the grader's mount point and in a local verification run.
@@ -60,3 +63,7 @@ writeFileSync(join(outDir, "entry.txt"), ENTRY + "\n", "utf8");
 // A single synchronous write: the process exits right after, so an async
 // write could be cut off before the bytes land. The trailing newline is
 // just the text-file terminator; the entry stays one line of 122 characters.
+
+// Nothing here reads the clock, the network, or a dice roll: the same
+// fixed string goes through the same steps every time, so a second run
+// lands byte for byte on the first, down to the final newline.
